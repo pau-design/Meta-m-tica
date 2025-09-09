@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Metamática · Objetivos financieros</title>
+
+
+
+    <link rel="icon" href="Logo-meta.png" type="image/png">
+
+
+    <!-- Importar SweetAlert2 desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
+    <!-- Vinculando tu archivo CSS -->
+    <link rel="stylesheet" href="styles/style.css?v=02092025">
+</head>
+<!-- Loader -->
+
+<body>
+
+<div class="loader-overlay" id="loaderOverlay">
+  <!-- Partículas en el fondo -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Loader centrado encima -->
+  <div class="loader">
+    <div class="spinner"></div>
+    <img src="Logo-meta.png" alt="Logo Metamática" class="loader-logo" />
+  </div>
+</div>
+
+
+
+  <button class="reset-btn" id="resetGridBtn" title="Reiniciar">R</button>
+  
+
+  <section id="seccion_form">
+    <div class="stage"><div class="grid" id="grid" aria-hidden="true"></div></div>
+      <div class="card card--center" id="chooser">
+      <div class="card__header"><img class="logo" src="Logo-meta.svg" alt="metamática"></div>
+      <div class="options">
+        <div class="option" data-option="goal">
+          <img src="marketeq_goal.svg" alt="objetivo"><p>Invertí para cumplir un objetivo</p>
+        </div>
+        <div class="option" data-option="savings">
+          <img src="streamline-stickies-color_pile-of-money-duo.svg" alt="ahorros"><p>Calcula tus ahorros invirtiendo</p>
+        </div>
+      </div>
+      <button class="btn" id="continueBtn" disabled>Continuar</button>
+    </div>
+
+    <div class="card" id="goalModal" style="display:none;">
+      <div class="card__header"><img class="logo" src="Logo-meta.svg" alt="metamática"></div>
+
+      <form class="form" onsubmit="return false;">
+        <!-- Dropdown mejorado -->
+        <div>
+          <label>¿Cuál es tu objetivo financiero?</label>
+          <div class="goal-dropdown" id="goalDropdown">
+            <button type="button" class="goal-trigger" id="goalTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="goalTriggerText">Seleccionar</span>
+              <svg class="goal-caret" viewBox="0 0 24 24" fill="none" stroke="#9aa3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="goal-menu" id="goalMenu" role="listbox" tabindex="-1" aria-label="Objetivos financieros"></div>
+          </div>
+        </div>
+
+        <div class="form__row">
+          <div>
+            <label>¿Cuánto dinero necesitas para lograrlo?</label>
+            <input id="goalTarget" class="control" type="number" placeholder="Ej: 50000" />
+          </div>
+          <div>
+            <label>¿Con cuánto dinero empiezas hoy?</label>
+            <input id="goalStart" class="control" type="number" placeholder="Ej: 1000" />
+          </div>
+        </div>
+
+        <div class="form__row">
+          <div>
+            <label>¿Cuánto planeas aportar cada mes?</label>
+            <input id="goalMonthly" class="control" type="number" placeholder="Ej: 50" />
+          </div>
+          <div>
+            <label>
+              ¿Qué rentabilidad anual esperas obtener?
+              <i class="fas fa-question-circle tooltip">
+                <span class="tooltiptext">
+                  Un ejemplo de inversión es el S&amp;P 500 que rinde un 10% anual en promedio.
+                </span>
+              </i>
+            </label>
+            <div class="input-with-popover">
+              <input id="goalInterest" class="control" type="text" placeholder="Ej: 8" />
+              <div class="popover" id="goalInterestPopover">
+                <div class="popover-content">
+                  <h4>¿Qué es la rentabilidad anual?</h4>
+                  <p>Es el porcentaje de ganancia que esperas obtener de tu inversión cada año.</p>
+                  <ul>
+                    <li><strong>Conservador (3-5%):</strong> Cuentas de ahorro, bonos gubernamentales</li>
+                    <li><strong>Moderado (6-8%):</strong> Fondos mixtos, ETFs diversificados</li>
+                    <li><strong>Agresivo (8-12%):</strong> Acciones, S&P 500, fondos de crecimiento</li>
+                  </ul>
+                  <p><em>Nota: Rentabilidades pasadas no garantizan resultados futuros</em></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+      
+
+        <button class="btn btn--primary" type="submit">Calcular</button>
+      </form>
+    </div>
+
+    <div class="card" id="savingsModal" style="display:none;">
+      <div class="card__header"><img class="logo" src="Logo-meta.svg" alt="metamática"></div>
+
+      <form class="form" onsubmit="return false;">
+        <div class="form__row">
+          <div>
+            <label>¿Cuánto dinero quieres ahorrar?</label>
+            <input id="savingsTarget" class="control" type="number" placeholder="Ej: 50000" />
+          </div>
+          <div>
+            <label>¿Con cuánto dinero empiezas hoy?</label>
+            <input id="savingsStart" class="control" type="number" placeholder="Ej: 1000" />
+          </div>
+        </div>
+
+        <div class="form__row">
+          <div>
+            <label>¿Cuánto planeas aportar cada mes?</label>
+            <input id="savingsMonthly" class="control" type="number" placeholder="Ej: 50" />
+          </div>
+          <div>
+            <label>
+              ¿Qué rentabilidad anual esperas obtener?
+              <i class="fas fa-question-circle tooltip">
+                <span class="tooltiptext">
+                  Un ejemplo de inversión es el S&amp;P 500 que rinde un 10% anual en promedio.
+                </span>
+              </i>
+            </label>
+            <div class="input-with-popover">
+              <input id="savingsInterest" class="control" type="text" placeholder="Ej: 8" />
+              <div class="popover" id="savingsInterestPopover">
+                <div class="popover-content">
+                  <h4>¿Qué es la rentabilidad anual?</h4>
+                  <p>Es el porcentaje de ganancia que esperas obtener de tu inversión cada año.</p>
+                  <ul>
+                    <li><strong>Conservador (3-5%):</strong> Cuentas de ahorro, bonos gubernamentales</li>
+                    <li><strong>Moderado (6-8%):</strong> Fondos mixtos, ETFs diversificados</li>
+                    <li><strong>Agresivo (8-12%):</strong> Acciones, S&P 500, fondos de crecimiento</li>
+                  </ul>
+                  <p><em>Nota: Rentabilidades pasadas no garantizan resultados futuros</em></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+
+
+        <button class="btn btn--primary" type="submit">Calcular</button>
+      </form>
+    </div>
+  </section>
+  
+
+
+  <div id="resultados">
+
+      <div id="texto_resultados">
+        <p id="titulo_resultados">Resultados</p>
+
+        <div>
+          <p>Tiempo estimado para alcanzar el objetivo:</p>
+          <h4 id="tiempo_para_meta_invirtiendo"></h4>
+          <p>Aporte mensual estimado:</p>
+          <h4 id="aporte_mensual"></h4>
+          <p>Total recaudado:</p>
+          <h4 style="color:var(--accent);" id="total_recaudado"></h4>
+
+        </div>
+
+        <img src="Logo-meta.png"  class="logo_result" alt="logo">
+
+      </div>
+      <div id="imagen_resultados">
+       <div class="model-info">
+         <p>Flechas ← → mover | + - escalar | R resetear | P pausar rotación</p>
+       </div>
+       <model-viewer 
+    id="modelo3d"
+    src=""
+    alt="modelo_3d"
+    auto-rotate
+    auto-rotate-delay="0"
+    rotation-per-second="30deg"
+    auto-zoom
+    camera-controls
+    touch-action="pan-y"
+    style="width: 100%; height: 100%;"
+>
+</model-viewer>
+
+
+      </div>
+
+     
+
+      <div id="graficos_resultados">
+         <div id="cards_resultados">
+           <div class="kpi-container">
+              <div class="kpi-card">
+                <div class="kpi-icon">
+                  <i class="fas fa-clock"></i>
+                </div>
+                <h3>Tiempo de meta sin invertir:</h3>
+                <p id="tiempo_para_meta_sin_invertir">--</p>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon">
+                  <i class="fas fa-rocket"></i>
+                </div>
+                <h3>Tiempo ahorrado invirtiendo:</h3>
+                <p id="diferencia_tiempo">--</p>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon">
+                  <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Incremento final invirtiendo:</h3>
+                <p id="diferencia_monto">--</p>
+              </div>
+            </div>
+
+        </div>
+        <div id="contenedor_canva">
+           <canvas id="grafico"></canvas>
+          <img src="Logo-meta.png"  class="logo_result" alt="logo">
+        </div>
+       
+        
+
+      </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script src="scripts/script.js"></script>
+</body>
+</html>
